@@ -553,3 +553,5 @@ button.sup{background:none!important;box-shadow:none!important;padding:4px 0;tex
 .ci1{width:100%}.bp{height:67cqw}.sq .bp{height:auto}.bn,.bl{min-height:0;overflow:hidden}.br,.be,.bt{flex:none}
 .cgrid:has(.sq){grid-template-columns:repeat(auto-fill,minmax(236px,1fr))}.cgrid .sq{--w:min(100%,236px)}
 @media(max-width:700px){.cgrid:has(.sq){grid-template-columns:minmax(0,270px);justify-content:center}.cgrid .sq{--w:100%}}
+.mybdg .acts{justify-content:center;gap:0}.st .bn span{-webkit-line-clamp:3}.ci1>button.link{min-height:44px}
+.hero.dark .mybdg button.link{background:none!important;box-shadow:none!important;color:var(--teal)!important;font-size:14px;min-height:44px}
