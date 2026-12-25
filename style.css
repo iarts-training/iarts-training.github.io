@@ -587,3 +587,4 @@ button.sup{background:none!important;box-shadow:none!important;padding:4px 0;tex
 @media(prefers-reduced-motion:reduce){.bdg{animation:none!important}.bin,.tilt,.pal{transition:none}}
 .pnote{display:block;padding:10px 14px;border-radius:12px;background:light-dark(#FBF1DC,#33290F);color:light-dark(#5c4212,#F2DDAE);font-size:14px;font-weight:500;line-height:1.7}
 @media(min-width:561px) and (max-width:1300px){.pals{font-size:13.500px;padding-inline:14px}}
+img.av.mk{background:none!important;box-shadow:none!important;border-radius:0!important;object-fit:contain}
