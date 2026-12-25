@@ -45,6 +45,7 @@
       st = null; if (a === 'logout') { put(''); return {}; }
       return send(a, b);
     },
+    ready: () => Promise.all([...document.images].filter(i => i.src.startsWith(BLANK)).map(i => { const k = i.src.split('#')[1]; return load(k).then(u => { i.src = u; return i.decode(); }).catch(() => {}); })),
     book: (b, n) => src(`b:${b}:${+n}`), photo: id => src('p:' + id),
     async upload(f) { if (f.size > 10 * 1024 * 1024) throw fail('الملف أكبر من 10 ميجا'); return (await send('upload', { name: f.name, d: await b64(f) })).id; },
     async get(id) { const r = await send('file', { id }, true), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(r.d)])); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); }
