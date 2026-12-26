@@ -362,7 +362,9 @@ function field(f, u, pre = 'a-', free) {
   if (f.t === 't') return `<label class="wide">${t}<textarea id="${id}" name="${n}" ${r}>${esc(v)}</textarea>${h}</label>`;
   if (['sel', 'yes', 'gender'].includes(f.t)) { const o = f.t === 'sel' ? f.o.map(x => [x, x]) : f.t === 'yes' ? [['نعم', 'نعم'], ['لا', 'لا']] : [['f', 'أنثى'], ['m', 'ذكر']]; if (v && !o.some(x => x[0] === v)) o.push([v, v]); return `<label>${t}<select id="${id}" name="${n}" ${r}><option value="">اختيار</option>${o.map(([a, b]) => `<option value="${esc(a)}" ${a === v ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>${h}</label>`; }
   // اقتراحات تتعبى بضغطة، عشان الجامعة والتخصص ينكتبون بنفس الصيغة. وغيرها ينكتب عادي
-  const sug = f.k === 'major' ? [...new Set(S.sections.flatMap(s => /الكلية/.test(s.name) ? [] : s.name.split('، ')))] : f.k === 'org' ? UNIS : '';
+  // الجامعة من القائمة، و«أخرى» تفتح خانة لكتابة الاسم
+  if (f.k === 'org') { const hit = UNIS.find(o => same(o) === same(v)), oth = !!v && !hit; return `<label>${t}<select id="${id}" data-uni ${r}><option value="">اختيار</option>${UNIS.map(o => `<option ${o === hit ? 'selected' : ''}>${esc(o)}</option>`).join('')}<option value="*" ${oth ? 'selected' : ''}>أخرى</option></select>${h}</label><label ${oth ? '' : 'hidden'}>اسم الجامعة أو المعهد<input id="${id}-o" name="org" type="text" maxlength="150" value="${esc(hit || v)}" ${oth ? 'required' : ''}></label>`; }
+  const sug = f.k === 'major' ? [...new Set(S.sections.flatMap(s => /الكلية/.test(s.name) ? [] : s.name.split('، ')))] : '';
   if (sug) return `<label>${t}<input id="${id}" name="${n}" type="text" list="${id}-l" value="${esc(v)}" ${r}><datalist id="${id}-l">${sug.map(o => `<option value="${esc(o)}">`).join('')}</datalist>${h}</label>`;
   const x = { ph: 'placeholder="05xxxxxxxx"', nid: 'inputmode="numeric" maxlength="10" autocomplete="off"', en: 'class="ltr"', n: own ? 'step="any"' : 'min="1" max="1000" placeholder="مثال: 50"' }[f.t] || '';
   return `<label>${t}<input id="${id}" name="${n}" type="${{ n: 'number', d: 'date', ph: 'tel' }[f.t] || 'text'}" value="${esc(v)}" ${r} ${x}>${h}</label>`;
@@ -370,6 +372,7 @@ function field(f, u, pre = 'a-', free) {
 /* مجموعات النموذج كاملة، نفسها للمتقدم وللمعاينة */
 const formBody = (u, pre) => FGK.map(g => { const l = flds(g).filter(f => f.s !== 'off'); return l.length || g === 'p' ? `<h2>${fgn(g)}</h2><div class="g2">${l.map(f => f.w ? `<div class="ask ${f.t === 't' ? 'wide' : ''}" data-when="${f.w}" ${shownF(f, u) ? '' : 'hidden'}>${field(f, u, pre)}</div>` : field(f, u, pre)).join('')}${g === 'p' ? `<label>${esc(ftx('mail'))}<input class="ltr" value="${esc(u.email || 'name@example.com')}" disabled></label>` : ''}</div>` : ''; }).join('');
 /* يظهر ويخفي الخانات حسب الإجابات. المخفي ما ينرسل ولا يمنع الإرسال */
+document.addEventListener('change', e => { if (e.target.dataset?.uni === undefined) return; const b = e.target.closest('label').nextElementSibling, i = b.querySelector('input'), oth = e.target.value === '*'; b.hidden = !oth; i.required = oth; i.value = oth ? '' : e.target.value; if (oth) i.focus(); });
 function live2(form) {
   const yes = k => [...form.querySelectorAll(`[name="is_${k}"]`)].some(x => x.value === 'yes') || [...form.querySelectorAll(`[name="x_${k}"]`)].some(x => x.value === 'نعم');
   form.querySelectorAll('[data-doc]').forEach(x => { const on = yes(x.dataset.doc), i = x.querySelector('input'); x.hidden = !on; i.required = on && !!i.dataset.need; if (!on) i.value = ''; });
@@ -397,7 +400,7 @@ const table = (heads, rows) => `<table class="stack"><thead><tr>${heads.map(h =>
 const btn = (a, t, d = {}, c = '') => `<button class="${c}" data-a="${a}" ${Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}>${t}</button>`;
 const edit = (coll, x) => btn('form', 'تعديل', { coll, id: x.id }, 'link') + btn('del', 'حذف', { coll, id: x.id }, 'link bad');
 const head = (t, a = '') => `<div class="top"><h1>${t}</h1><div class="acts">${a}</div></div>`;
-const UNIS = ['جامعة الملك عبدالعزيز', 'جامعة جدة', 'جامعة أم القرى', 'جامعة الطائف', 'جامعة طيبة', 'جامعة الأعمال والتكنولوجيا', 'جامعة عفت', 'جامعة دار الحكمة', 'الجامعة السعودية الإلكترونية'];
+const UNIS = ['جامعة جدة', 'جامعة الملك عبدالعزيز', 'جامعة أم القرى', 'جامعة الباحة', 'جامعة الطائف', 'الكلية التقنية', 'معهد ورث', 'جامعة الملك فيصل', 'جامعة الأمير سلطان', 'الكلية التطبيقية', 'جامعة عفت'];
 /* التصنيف حسب الجامعة والتخصص والساعات. العدد في كل خيار محسوب بعد باقي الاختيارات */
 const same = t => String(t || '').trim().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').toLowerCase();
 const FACE = { org: ['الجامعة', u => u.org], major: ['التخصص', u => u.major], need: ['المطلوب', u => u.mode === 'period' ? 'فترة بتاريخ' : reqText(u)] };
