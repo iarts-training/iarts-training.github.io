@@ -602,3 +602,48 @@ button.x.gear,.acts>button.pr{min-width:48px;min-height:48px}
 .fcb button,.itab td button,.iv button,.itab td .iv button{min-height:48px}
 
 .side .grp>summary{min-height:52px;height:auto;line-height:1.45;padding-block:6px}
+/* زر منصة الموظفين: لحاله في الزاوية، لحسابات الفريق فقط */
+.topr{display:flex;gap:12px;align-items:stretch;position:sticky;top:0;z-index:5;min-width:0}.topr>.mob{flex:1;min-width:0;position:static}
+.totr{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 18px;border-radius:20px;background:var(--teal);color:light-dark(#fff,#0b2024)!important;font-size:15px;font-weight:600;white-space:nowrap;text-decoration:none;box-shadow:var(--sh);transition:transform .16s var(--ease)}.totr:active{transform:scale(.97)}.totr:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.totr .ic{width:20px;height:20px;flex:none}
+@media(min-width:1100px){.topr{top:16px;margin:16px clamp(16px,2.4vw,36px) 0}.topr>.mob{margin:0}}
+@media(min-width:901px) and (max-width:1330px){.totr{padding:8px 14px;font-size:14px}.totr .ic{display:none}}
+@media(max-width:1099px){.topr{background:var(--card);box-shadow:var(--sh);align-items:center;gap:4px;padding-inline-end:12px}.topr>.mob{box-shadow:none;background:none}.totr{border-radius:14px;box-shadow:none}}
+@media(max-width:900px){.topr>.mob{padding-inline-end:6px}}
+@media(max-width:560px){.totr{padding:4px 11px;font-size:13.5px}.totr .ic{display:none}.topr>.mob{gap:8px}.topr>.mob img{width:84px}}
+@media print{.topr{display:none!important}}
+/* الرئيسية: نفس تقسيم منصة الموظفين، مربعات صغيرة وكل شي قريب */
+main:has(>.hero.mine){gap:14px;padding-top:16px}
+main .hero.dark.mine,main .hero.dark.mine:has(.mybdg){padding:16px 20px 18px;gap:12px 20px;border-radius:24px;grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
+main .hero.dark.mine .in{display:grid;gap:12px;align-content:center;padding:0}
+main .hero.dark.mine .in>div:first-child{gap:0;align-self:auto}
+main .hero.dark.mine h1{font-size:clamp(20px,2vw,27px);line-height:1.35}main .hero.dark.mine :is(.mute,.in>p){font-size:15px}
+main .hero.dark.mine .tn{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}main .hero.dark.mine .tn>div{padding:10px 14px 11px;text-align:start;min-width:0;font-size:14px}main .hero.dark.mine .tn strong{font-size:24px}
+main .hero.dark.mine>.mybdg{--mw:142px;grid-column:2;grid-row:1;margin:-16px 0 0;gap:0}
+main .hero.dark.mine>.mybdg>.acts{position:absolute;top:18px;inset-inline-end:calc(100% + 12px);inset-inline-start:auto}
+main .hero.dark.mine .in>div:first-child{padding-inline-end:60px}
+main .hero.dark.mine>.acts{grid-column:1/-1}
+main:has(>.hero.mine)>.dash{gap:14px}
+main:has(>.hero.mine)>.dash .open1{padding:0;gap:8px}
+main:has(>.hero.mine)>.dash h2{font-size:18px;line-height:1.45}
+main:has(>.hero.mine)>.dash .queue{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+main:has(>.hero.mine)>.dash .queue button{min-height:60px;padding:9px 14px;gap:12px;border-radius:16px}main:has(>.hero.mine)>.dash .queue span{font-size:15px;line-height:1.5}main:has(>.hero.mine)>.dash .queue b{min-width:40px;height:40px;font-size:20px;border-radius:12px}
+main:has(>.hero.mine)>.dash .card{padding:14px 18px 16px;gap:10px;border-radius:20px}
+main:has(>.hero.mine)>.dash .card .empty{padding:0;background:none;text-align:start}
+main:has(>.hero.mine)>.dash .card .item{padding:10px 0}main:has(>.hero.mine)>.dash .co{padding:9px 0}main:has(>.hero.mine)>.dash .co:first-child{padding-top:0}
+main:has(>.hero.mine)>.dash .stats{gap:14px}main:has(>.hero.mine)>.dash .stats button{padding:13px 18px 15px;gap:2px 10px}main:has(>.hero.mine)>.dash .stats strong{font-size:32px}main:has(>.hero.mine)>.dash .stats .ln{margin-top:4px}
+@media(min-width:901px){main:has(>.hero.mine)>.dash>.open1+.card.c12:not(:last-child){grid-column:span 8}main:has(>.hero.mine)>.dash>.open1+.card.c12+.card.c12{grid-column:span 4}}
+@media(max-width:700px){main:has(>.hero.mine){padding-top:12px;gap:10px}
+main .hero.dark.mine,main .hero.dark.mine:has(.mybdg){padding:12px 14px 14px;gap:10px 12px;border-radius:20px}
+main .hero.dark.mine .in{gap:9px;align-content:start}main .hero.dark.mine .in>*{grid-column:auto;grid-row:auto}main .hero.dark.mine h1{font-size:19px}main .hero.dark.mine :is(.mute,.in>p){font-size:14px}
+main .hero.dark.mine>.mybdg{--mw:118px;margin-top:-12px}main .hero.dark.mine>.mybdg>.acts{top:0;inset-inline-end:calc(100% + 4px)}main .hero.dark.mine .in>div:first-child{padding-inline-end:46px;min-height:48px}
+main .hero.dark.mine .tn{grid-template-columns:1fr 1fr;gap:7px}main .hero.dark.mine .tn>div{padding:5px 10px 7px;font-size:13px}main .hero.dark.mine .tn strong{font-size:20px;line-height:1.25}main .hero.dark.mine .in button.gold{width:100%}
+main:has(>.hero.mine)>.dash{gap:10px}main:has(>.hero.mine)>.dash .queue{grid-template-columns:1fr 1fr;gap:8px}main:has(>.hero.mine)>.dash .queue button{padding:8px 10px;gap:9px;min-height:62px}main:has(>.hero.mine)>.dash .queue span{font-size:14px}main:has(>.hero.mine)>.dash .queue b{min-width:36px;height:36px;font-size:18px}main:has(>.hero.mine)>.dash .queue button:last-child:nth-child(odd){grid-column:1/-1}
+main:has(>.hero.mine)>.dash .card{padding:11px 14px 13px;border-radius:18px}
+main:has(>.hero.mine)>.dash .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}main:has(>.hero.mine)>.dash .stats button{padding:9px 11px 11px;border-radius:16px}main:has(>.hero.mine)>.dash .stats .on{grid-column:auto;grid-row:auto}main:has(>.hero.mine)>.dash .stats strong{font-size:23px}main:has(>.hero.mine)>.dash .stats :is(span,small){font-size:13px}main:has(>.hero.mine)>.dash .stats .ln{height:6px;align-self:end}}
+.mybdg>.acts .pr{white-space:nowrap}main .hero.dark.mine>.mybdg>.acts{flex-wrap:nowrap}
+main:has(>.hero.mine)>.dash .queue{display:flex;flex-wrap:wrap}main:has(>.hero.mine)>.dash .queue button{flex:1 1 230px;width:auto}
+main:has(>.hero.mine) #wk .top{flex-wrap:nowrap}main:has(>.hero.mine) #wk .top .acts{width:auto;flex-wrap:nowrap}
+@media(max-width:700px){main:has(>.hero.mine)>.dash .queue button{flex-basis:calc(50% - 4px)}main .hero.dark.mine .in>div:first-child:has(+.ci){padding-inline-end:58px}}
+@media(max-width:560px){.topr>.mob>b{display:none}.topr>.mob>img{margin-inline-end:auto}}
+@media(min-width:901px) and (max-width:1330px){.totr{white-space:normal;width:min-content;text-align:center;line-height:1.35;padding:6px 12px;font-size:13.5px}.topr{gap:8px}.topr .mob .topbar{gap:0}.topr .mob .topbar :is(a,button){font-size:13px;padding-inline:5px}}
+@media(min-width:901px) and (max-width:1099px){.topr .mob{gap:4px;padding-inline:10px 4px}.topr .mob img{width:70px}.topr .mob .sq{min-width:42px;width:42px}.topr .mob .bell{gap:4px}.topr .mob .topbar :is(a,button){font-size:12.5px;padding-inline:3px}}
