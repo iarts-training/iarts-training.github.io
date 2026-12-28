@@ -5,6 +5,9 @@
   const kept = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
   const fail = (m, s) => Object.assign(new Error(m), { status: s });
   let st = null;
+  /* جاي من زر منصة الموظفين: #sso رمز دخول لمرة وحدة، و#link يربط الحساب القديم بعد الدخول */
+  const from = /^#(sso|link)=([a-z0-9]{32})$/.exec(location.hash), hop = { sso: '', link: '' }; if (from) { hop[from[1]] = from[2]; history.replaceState(null, '', location.pathname + '#home'); }
+  const say = m => setTimeout(() => { try { toast(m); } catch { /* الصفحة ما جهزت */ } }, 900);
   async function send(a, b, again) {
     if (!window.API) throw fail('الموقع ما انربط بحساب قوقل للحين', 503);
     let j;
@@ -40,6 +43,9 @@
 
   window.GAS = {
     async call(a, b) {
+      if (a === 'state' && hop.sso) { const k = hop.sso; hop.sso = ''; try { await send('sso', { k }, true); } catch (e) { say(e.message); } }
+      if (a === 'state' && hop.link && !get()) say('ادخل بحسابك القديم في التدريب مرة وحدة، وينربط بمنصة الموظفين');
+      if (a === 'state' && hop.link && get()) { const k = hop.link; hop.link = ''; send('ssolink', { k }).then(r => r.ok && say('انربط حسابك بمنصة الموظفين'), () => {}); }
       if (a === 'state') { if (!get()) throw fail('لازم تسجيل الدخول', 401); if (st && Date.now() - st.at < 5000) { const v = st.v; st = null; return v; } return send('state', {}, true); }
       if (a === 'public') return send(a, {}, true);
       st = null; if (a === 'logout') { put(''); return {}; }
