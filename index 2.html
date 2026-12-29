@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xin5+8CFImmxZ3OXyGhMoFRHcigU1syUBReyB9Dbhco='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<title>منصة إدارة التدريب</title>
+<meta name="description" content="منصة إدارة التدريب، متاحف دار الفنون الإسلامية">
+<meta property="og:title" content="منصة التدريب"><meta property="og:description" content="تقديم طلبات التدريب، والحضور، والمهام، والدرجات في مكان واحد."><meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:site_name" content="متاحف دار الفنون الإسلامية"><meta property="og:url" content="https://iarts-training.github.io/"><meta property="og:image" content="https://iarts-training.github.io/og6.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="منصة التدريب، متاحف دار الفنون الإسلامية"><meta name="twitter:card" content="summary_large_image"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C3B3C">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preload" as="style" href="style-14.css"><link rel="preload" as="script" href="app-14.js"><link rel="preload" as="font" type="font/woff2" href="f0.woff2" crossorigin>
+<script>try { if (localStorage.getItem('mode') === 'light') document.documentElement.dataset.mode = 'light'; } catch (e) {}
+window.API = 'https://script.google.com/macros/s/AKfycbwuBAeSjs3wKEQ7cwBeYJp8kBachyuU5MHIOqg5jxpyh4TfL9cDtc4q9ki0IR8wVpNR4A/exec';
+/* الاتصال بالمنصة على حساب قوقل. يحل محل الخادم في النسخة المجانية */
+(() => {
+  const KEY = 'tdp-token', mem = {}, get = () => { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY) || mem.t; } catch { return mem.t; } };
+  const put = (t, keep) => { mem.t = t || ''; try { localStorage.removeItem(KEY); sessionStorage.removeItem(KEY); if (t) (keep ? localStorage : sessionStorage).setItem(KEY, t); } catch { /* التخزين مقفل */ } };
+  const kept = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
+  const fail = (m, s) => Object.assign(new Error(m), { status: s });
+  let st = null;
+  /* جاي من زر منصة الموظفين: #sso رمز دخول لمرة وحدة، و#link يربط الحساب القديم بعد الدخول */
+  const from = /^#(sso|link)=([a-z0-9]{32})$/.exec(location.hash), hop = { sso: '', link: '' }; if (from) { hop[from[1]] = from[2]; history.replaceState(null, '', location.pathname + '#home'); }
+  const say = (m, n = 0) => setTimeout(() => { try { toast(m); } catch { if (n < 20) say(m, n + 1); } }, 900);
+  async function send(a, b, again) {
+    if (!window.API) throw fail('الموقع ما انربط بحساب قوقل للحين', 503);
+    let j;
+    try { const r = await fetch(window.API, { method: 'POST', body: JSON.stringify({ a, b, t: get(), st: 1 }) }); j = JSON.parse(await r.text()); }
+    catch { if (again) { await new Promise(r => setTimeout(r, 900)); return send(a, b); } throw fail('تعذر الاتصال. تأكدي من الإنترنت وحاولي مرة ثانية', 502); }
+    if (j.error) { if (j.status === 401 && a !== 'login') put(''); throw fail(j.error, j.status); }
+    if (j.token) put(j.token, a === 'login' ? b.remember !== false : a === 'password' ? kept() : true);
+    if (j.st) st = { v: j.st, at: Date.now() };
+    return j.data;
+  }
+  const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(fail('تعذر قراءة الملف')); r.readAsDataURL(f); });
+  const bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  /* الصور والكتيبات: مكانها فاضي إلى أن تقرب من الشاشة، وبعدها تنفتح */
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#', blobs = {}, keys = {}, wait = {}; let timer = 0;
+  const bookKey = k => keys[k] = keys[k] || send('bookkey', { k }, true).then(r => crypto.subtle.importKey('raw', Uint8Array.from(r.key.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt'])).catch(e => { delete keys[k]; throw e; });
+  async function page(b, n) {
+    const k = b === 'gallery' && !n ? 'gallery0' : b, [key, r] = await Promise.all([bookKey(k), fetch(`b/${b}-${String(n).padStart(2, '0')}.bin`)]);
+    if (!r.ok) throw fail('الصفحة غير موجودة'); const d = new Uint8Array(await r.arrayBuffer());
+    return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.slice(0, 12) }, key, d.slice(12))], { type: 'image/webp' }));
+  }
+  const photo = id => new Promise((ok, no) => {
+    (wait[id] = wait[id] || []).push([ok, no]);
+    clearTimeout(timer); timer = setTimeout(async () => {
+      const l = Object.keys(wait).map(i => [i, wait[i]]); for (const [i] of l) delete wait[i];
+      for (let x = 0; x < l.length; x += 8) { const p = l.slice(x, x + 8); send('photos', { ids: p.map(z => z[0]) }, true).then(r => p.forEach(([i, w]) => { const g = r[i]; if (!g || !g.d) return w.forEach(f => f[1](fail('الصورة غير موجودة'))); const u = URL.createObjectURL(new Blob([bytes(g.d)], { type: g.type })); w.forEach(f => f[0](u)); }), e => p.forEach(([, w]) => w.forEach(f => f[1](e)))); }
+    }, 40);
+  });
+  const load = k => blobs[k] = blobs[k] || (k[0] === 'p' ? photo(k.slice(2)) : page(k.split(':')[1], +k.split(':')[2])).then(u => { ready[k] = u; return u; }).catch(e => { delete blobs[k]; throw e; }), ready = {};
+  const src = k => ready[k] || BLANK + k;
+  const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); const i = e.target, k = i.src.split('#')[1]; if (k) load(k).then(u => { if (i.src.endsWith('#' + k)) i.src = u; }, () => {}); } }), { rootMargin: '900px' });
+  new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) for (const i of n.matches('img') ? [n] : n.querySelectorAll('img')) if (i.src.startsWith(BLANK)) io.observe(i); }))).observe(document.documentElement, { childList: true, subtree: true });
+
+  let early = null;
+  window.GAS = {
+    async call(a, b) {
+      if (early && early.a === a) { const e = early; early = null; if (Date.now() - e.at < 15e3) return e.p; }
+      if (a === 'state' && hop.sso) { const k = hop.sso; hop.sso = ''; try { await send('sso', { k }, true); } catch (e) { say(e.message); } }
+      if (a === 'state' && hop.link && !get()) say('ادخل بحسابك القديم في التدريب مرة وحدة، وينربط بمنصة الموظفين');
+      if (a === 'state' && hop.link && get()) { const k = hop.link; hop.link = ''; send('ssolink', { k }).then(r => r.ok && say('انربط حسابك بمنصة الموظفين'), () => {}); }
+      if (a === 'state') { if (!get()) throw fail('لازم تسجيل الدخول', 401); if (st && Date.now() - st.at < 5000) { const v = st.v; st = null; return v; } return send('state', {}, true); }
+      if (a === 'public') return send(a, {}, true);
+      st = null; if (a === 'logout') { put(''); return {}; }
+      return send(a, b);
+    },
+    ready: () => Promise.all([...document.images].filter(i => i.src.startsWith(BLANK)).map(i => { const k = i.src.split('#')[1]; return load(k).then(u => { i.src = u; return i.decode(); }).catch(() => {}); })),
+    book: (b, n) => src(`b:${b}:${+n}`), photo: id => src('p:' + id),
+    async upload(f) { if (f.size > 10 * 1024 * 1024) throw fail('الملف أكبر من 10 ميجا'); return (await send('upload', { name: f.name, d: await b64(f) })).id; },
+    async get(id) { const r = await send('file', { id }, true), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(r.d)])); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); }
+  };
+  /* نطلب البيانات من أول لحظة، قبل ما تنزل باقي الملفات */
+  if (window.API) { const a = get() || hop.sso ? 'state' : 'public', p = window.GAS.call(a); p.catch(() => {}); early = { a, p, at: Date.now() }; }
+})();
+(()=>{const t=[],say=(ms,h)=>t.push(setTimeout(()=>{const p=document.querySelector('#load p');if(p)p.innerHTML=h},ms));say(6e3,'لحظات، نجهز صفحتك');say(15e3,'التحميل مطوّل. تأكد من الإنترنت عندك');say(3e4,'ما قدرنا نفتح المنصة للحين.<br><a href="">إعادة المحاولة</a>');
+new MutationObserver((l,o)=>{const e=document.querySelector('#root')?.firstElementChild;if(!e||e.matches('.sk,.boot[role=status]'))return;const d=document.querySelector('#load');if(!d)return;o.disconnect();t.forEach(clearTimeout);d.classList.add('go');setTimeout(()=>d.remove(),260)}).observe(document.documentElement,{childList:true,subtree:true})})();
+addEventListener('load',()=>setTimeout(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Alexandria:wght@700&family=Markazi+Text:wght@600&family=Scheherazade+New:wght@400&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap';document.head.append(l)},300));</script>
+</head>
+<body>
+<style>#load{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:20px;background:#F4F4F1;color:#4A5B5A;font:500 16px/1.7 "Thmanyah Sans",-apple-system,"Segoe UI",Tahoma,sans-serif;text-align:center;transition:opacity .22s ease-out}[data-mode=dark] #load{background:#0F1819;color:#B9C8C6}#load.go{opacity:0;pointer-events:none}#load svg{width:min(48vw,196px);height:auto;overflow:visible}[data-mode=dark] #load svg{filter:brightness(1.12)}#load p{margin:0;min-height:56px;max-width:30ch}#load a{color:inherit;font-weight:600}#load .ld-orb,#load .ld-all,#load .ld-lo,#load .ld-pu{transform-origin:148px 129px}@keyframes ld-orb{0%{transform:rotate(-400deg);opacity:0}4%{opacity:1}28%,100%{transform:rotate(0deg);opacity:1}}@keyframes ld-in1{0%{transform:translate(43px,-25px) scale(.42)}20%{transform:translate(39px,-22px) scale(.42);animation-timing-function:cubic-bezier(.6,0,.35,1)}33%,100%{transform:none}}@keyframes ld-hit{0%,33%{transform:scale(1)}36%{transform:scale(1.05)}42%,100%{transform:scale(1)}}#load .ld-orb{animation:ld-orb 3.5s cubic-bezier(.22,.7,.3,1) both}#load .ld-in{animation:ld-in1 3.5s linear both}#load .ld-all{animation:ld-hit 3.5s ease-in-out both}#load .ld-lo{animation:ld-lo 6s linear 1.7s infinite}#load .ld-li{animation:ld-li 6s cubic-bezier(.5,0,.3,1) 1.7s infinite}#load .ld-pu{animation:ld-pu 6s ease-in-out 1.7s infinite}#load .ld-li,#load .ld-in{transform-origin:236px 74px}@keyframes ld-li{0%,8%{transform:none}13%,67%{transform:translate(39px,-22px) scale(.42)}73%,100%{transform:none}}@keyframes ld-pu{0%,72%{transform:scale(1)}75%{transform:scale(1.06)}80%,100%{transform:scale(1)}}@keyframes ld-lo{0%,13%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}19.5%{transform:rotate(60deg)}22%{transform:rotate(60deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}28.5%{transform:rotate(120deg)}31%{transform:rotate(120deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}37.5%{transform:rotate(180deg)}40%{transform:rotate(180deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}46.5%{transform:rotate(240deg)}49%{transform:rotate(240deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}55.5%{transform:rotate(300deg)}58%{transform:rotate(300deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}64.5%{transform:rotate(360deg)}67%{transform:rotate(360deg);animation-timing-function:cubic-bezier(.5,0,.3,1)}100%{transform:rotate(360deg)}}@keyframes ld-c2{0%,18.5%{opacity:0}20.5%,85.5%{opacity:1}89.5%,100%{opacity:0}}@keyframes ld-n2{0%,18.5%{transform:none}20.5%{transform:translate(2.6px,1.5px)}24.5%,100%{transform:none}}#load .ld-c2{opacity:0;animation:ld-c2 6s linear 1.7s infinite}#load .ld-n2{animation:ld-n2 6s ease-in-out 1.7s infinite}@keyframes ld-c3{0%,27.5%{opacity:0}29.5%,87.0%{opacity:1}91.0%,100%{opacity:0}}@keyframes ld-n3{0%,27.5%{transform:none}29.5%{transform:translate(0.0px,3.0px)}33.5%,100%{transform:none}}#load .ld-c3{opacity:0;animation:ld-c3 6s linear 1.7s infinite}#load .ld-n3{animation:ld-n3 6s ease-in-out 1.7s infinite}@keyframes ld-c4{0%,36.5%{opacity:0}38.5%,88.5%{opacity:1}92.5%,100%{opacity:0}}@keyframes ld-n4{0%,36.5%{transform:none}38.5%{transform:translate(-2.6px,1.5px)}42.5%,100%{transform:none}}#load .ld-c4{opacity:0;animation:ld-c4 6s linear 1.7s infinite}#load .ld-n4{animation:ld-n4 6s ease-in-out 1.7s infinite}@keyframes ld-c5{0%,45.5%{opacity:0}47.5%,90.0%{opacity:1}94.0%,100%{opacity:0}}@keyframes ld-n5{0%,45.5%{transform:none}47.5%{transform:translate(-2.6px,-1.5px)}51.5%,100%{transform:none}}#load .ld-c5{opacity:0;animation:ld-c5 6s linear 1.7s infinite}#load .ld-n5{animation:ld-n5 6s ease-in-out 1.7s infinite}@keyframes ld-c0{0%,54.5%{opacity:0}56.5%,91.5%{opacity:1}95.5%,100%{opacity:0}}@keyframes ld-n0{0%,54.5%{transform:none}56.5%{transform:translate(0.0px,-3.0px)}60.5%,100%{transform:none}}#load .ld-c0{opacity:0;animation:ld-c0 6s linear 1.7s infinite}#load .ld-n0{animation:ld-n0 6s ease-in-out 1.7s infinite}@media (prefers-reduced-motion:reduce){#load g{animation:none!important} }@media print{#load{display:none}}</style><div id="load" role="status" aria-label="جارٍ فتح المنصة"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -43 344 344" fill="none" aria-hidden="true"><g class="ld-all"><g class="ld-pu"><g class="ld-n0"><path d="M80.8 7.0L212.8 7.0L188.5 31.3L146.4 41.3L122.7 66.0L92.2 66.0L94.0 34.4Z" fill="#C6AC6A"></path><g class="ld-c0"><path d="M80.8 7.0L212.8 7.0L188.5 31.3L146.4 41.3L122.7 66.0L92.2 66.0L94.0 34.4Z" fill="#1B7F7C"></path></g></g><g class="ld-n2"><path d="M285.8 133.8L220.2 247.6L208.0 222.4L210.0 188.1L210.0 155.2L232.9 132.3L262.0 140.1Z" fill="#C6AC6A"></path><g class="ld-c2"><path d="M285.8 133.8L220.2 247.6L208.0 222.4L210.0 188.1L210.0 155.2L232.9 132.3L262.0 140.1Z" fill="#1B7F7C"></path></g></g><g class="ld-n3"><path d="M215.2 251.0L83.2 251.0L107.5 226.7L149.6 215.7L173.3 191.0L203.8 191.0L202.0 223.6Z" fill="#C6AC6A"></path><g class="ld-c3"><path d="M215.2 251.0L83.2 251.0L107.5 226.7L149.6 215.7L173.3 191.0L203.8 191.0L202.0 223.6Z" fill="#1B7F7C"></path></g></g><g class="ld-n4"><path d="M76.7 249.1L9.0 130.9L34.0 124.1L62.4 131.7L86.0 155.2L86.0 191.0L122.7 191.0L142.3 211.4L104.5 221.3Z" fill="#C6AC6A"></path><g class="ld-c4"><path d="M76.7 249.1L9.0 130.9L34.0 124.1L62.4 131.7L86.0 155.2L86.0 191.0L122.7 191.0L142.3 211.4L104.5 221.3Z" fill="#1B7F7C"></path></g></g><g class="ld-n5"><path d="M10.7 124.2L75.8 10.4L88.0 35.6L86.0 68.9L86.0 102.8L63.1 125.7L34.0 117.9Z" fill="#C6AC6A"></path><g class="ld-c5"><path d="M10.7 124.2L75.8 10.4L88.0 35.6L86.0 68.9L86.0 102.8L63.1 125.7L34.0 117.9Z" fill="#1B7F7C"></path></g></g><g class="ld-orb"><g class="ld-in"><g class="ld-lo"><g class="ld-li"><path d="M219.4 8.9L287.4 127.1L262.0 133.9L233.6 126.3L210.0 102.8L210.0 66.0L173.3 66.0L153.8 45.7L191.5 36.7Z" fill="#1B7F7C"></path></g></g></g></g></g></g></svg><p></p></div>
+<link rel="stylesheet" href="style-14.css">
+<div id="root"></div>
+<dialog id="dlg"></dialog>
+<dialog id="reader"></dialog>
+<div id="toast" role="status"></div>
+<script src="app-14.js"></script>
+</body>
+</html>
