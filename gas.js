@@ -7,7 +7,7 @@
   let st = null;
   /* جاي من زر منصة الموظفين: #sso رمز دخول لمرة وحدة، و#link يربط الحساب القديم بعد الدخول */
   const from = /^#(sso|link)=([a-z0-9]{32})$/.exec(location.hash), hop = { sso: '', link: '' }; if (from) { hop[from[1]] = from[2]; history.replaceState(null, '', location.pathname + '#home'); }
-  const say = m => setTimeout(() => { try { toast(m); } catch { /* الصفحة ما جهزت */ } }, 900);
+  const say = (m, n = 0) => setTimeout(() => { try { toast(m); } catch { if (n < 20) say(m, n + 1); } }, 900);
   async function send(a, b, again) {
     if (!window.API) throw fail('الموقع ما انربط بحساب قوقل للحين', 503);
     let j;
@@ -41,8 +41,10 @@
   const io = new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); const i = e.target, k = i.src.split('#')[1]; if (k) load(k).then(u => { if (i.src.endsWith('#' + k)) i.src = u; }, () => {}); } }), { rootMargin: '900px' });
   new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1) for (const i of n.matches('img') ? [n] : n.querySelectorAll('img')) if (i.src.startsWith(BLANK)) io.observe(i); }))).observe(document.documentElement, { childList: true, subtree: true });
 
+  let early = null;
   window.GAS = {
     async call(a, b) {
+      if (early && early.a === a) { const e = early; early = null; if (Date.now() - e.at < 15e3) return e.p; }
       if (a === 'state' && hop.sso) { const k = hop.sso; hop.sso = ''; try { await send('sso', { k }, true); } catch (e) { say(e.message); } }
       if (a === 'state' && hop.link && !get()) say('ادخل بحسابك القديم في التدريب مرة وحدة، وينربط بمنصة الموظفين');
       if (a === 'state' && hop.link && get()) { const k = hop.link; hop.link = ''; send('ssolink', { k }).then(r => r.ok && say('انربط حسابك بمنصة الموظفين'), () => {}); }
@@ -56,4 +58,6 @@
     async upload(f) { if (f.size > 10 * 1024 * 1024) throw fail('الملف أكبر من 10 ميجا'); return (await send('upload', { name: f.name, d: await b64(f) })).id; },
     async get(id) { const r = await send('file', { id }, true), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes(r.d)])); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3); }
   };
+  /* نطلب البيانات من أول لحظة، قبل ما تنزل باقي الملفات */
+  if (window.API) { const a = get() || hop.sso ? 'state' : 'public', p = window.GAS.call(a); p.catch(() => {}); early = { a, p, at: Date.now() }; }
 })();
