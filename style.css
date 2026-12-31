@@ -666,3 +666,5 @@ main:has(>.hero.mine) #wk .top{flex-wrap:nowrap}main:has(>.hero.mine) #wk .top .
 .ot{padding:11px 14px 13px;gap:7px;border-radius:18px}.ov .queue{gap:8px}.ov .queue button{flex-basis:calc(50% - 4px);padding:8px 10px;gap:9px}.ov .queue span{font-size:14px}.ov .queue b{min-width:36px;height:36px;font-size:18px}}
 @media(max-width:700px){.ohi p span{display:none}}
 .o1 .os{padding:12px 16px 13px}
+/* تحضير الأيام السابقة */
+.dnav{display:flex;gap:8px;align-items:center}.dnav input{flex:1;min-width:0}.dnav button{flex:none}@media(max-width:640px){.acts>.dnav{flex:0 0 100%;grid-column:1/-1;width:100%}}.dfill{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.dlist{display:grid;max-height:min(46vh,420px);overflow:auto;border-block:1px solid var(--line);overscroll-behavior:contain}.dlist label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 2px;border-top:1px solid var(--line);font-weight:400}.dlist label:first-child{border-top:0}.dlist select{width:auto;min-width:128px;margin:0}
